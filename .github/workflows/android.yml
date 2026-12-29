@@ -14,16 +14,24 @@ jobs:
         run: |
           grep -rlw SPIRVUtils src/main/java | xargs sed -i 's/\bSPIRVUtils\b/SpirvCompiler/g'
           sed -i 's/VulkanImage source, Buffer destination, int mip,/Buffer destination, VulkanImage source, int mip,/' src/main/java/dev/veyra/mixin/ImageUtilReadbackMixin.java
+          sed -i 's/\bSPIRVUtilsMixin\b/SpirvCompilerMixin/' src/main/java/dev/veyra/mixin/SPIRVUtilsMixin.java
           mv src/main/java/dev/veyra/mixin/SPIRVUtilsMixin.java src/main/java/dev/veyra/mixin/SpirvCompilerMixin.java
           sed -i 's/"SPIRVUtilsMixin"/"SpirvCompilerMixin"/' src/main/resources/veyra.mixins.json
+          grep -rlE 'DeviceManager\.(device|memory)Properties' src/main/java | xargs perl -pi -e 's/DeviceManager\.(device|memory)Properties\b(?!\()/DeviceManager.$1Properties()/g'
+          rm src/main/java/dev/veyra/mixin/GLSLParserMixin.java src/main/java/dev/veyra/mixin/UniformBlockMixin.java src/main/java/dev/veyra/mixin/accessor/LexerAccessor.java
+          sed -i -E '/"(GLSLParserMixin|UniformBlockMixin|accessor\.LexerAccessor)",/d' src/main/resources/veyra.mixins.json
           sed -i 's|"maven.modrinth:JYQhtZtO:${project.vulkanmod_id}"|files("vulkanmod-android-slim.jar")|' build.gradle
-      - name: Compile
+      - name: Build
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon compileJava 2>&1 | tee compile-log.txt
+          ./gradlew --no-daemon assemble 2>&1 | tee compile-log.txt
       - if: always()
         uses: actions/upload-artifact@v7
         with:
           name: compile-log
           path: compile-log.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: veyra-android-jar
+          path: build/libs/*.jar
