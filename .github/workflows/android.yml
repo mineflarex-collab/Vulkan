@@ -25,7 +25,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon assemble 2>&1 | tee compile-log.txt
+          ./gradlew --no-daemon remapJar 2>&1 | tee compile-log.txt
       - if: always()
         uses: actions/upload-artifact@v7
         with:
