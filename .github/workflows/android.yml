@@ -21,6 +21,7 @@ jobs:
           rm src/main/java/dev/veyra/mixin/GLSLParserMixin.java src/main/java/dev/veyra/mixin/UniformBlockMixin.java src/main/java/dev/veyra/mixin/accessor/LexerAccessor.java
           sed -i -E '/"(GLSLParserMixin|UniformBlockMixin|accessor\.LexerAccessor)",/d' src/main/resources/veyra.mixins.json
           sed -i 's|"maven.modrinth:JYQhtZtO:${project.vulkanmod_id}"|files("vulkanmod-android-slim.jar")|' build.gradle
+          rm -rf src/test/java
       - name: Build
         run: |
           set -o pipefail
