@@ -1,0 +1,29 @@
+name: Android port
+on:
+  workflow_dispatch:
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android VulkanMod ke liye badlav
+        run: |
+          grep -rlw SPIRVUtils src/main/java | xargs sed -i 's/\bSPIRVUtils\b/SpirvCompiler/g'
+          sed -i 's/VulkanImage source, Buffer destination, int mip,/Buffer destination, VulkanImage source, int mip,/' src/main/java/dev/veyra/mixin/ImageUtilReadbackMixin.java
+          mv src/main/java/dev/veyra/mixin/SPIRVUtilsMixin.java src/main/java/dev/veyra/mixin/SpirvCompilerMixin.java
+          sed -i 's/"SPIRVUtilsMixin"/"SpirvCompilerMixin"/' src/main/resources/veyra.mixins.json
+          sed -i 's|"maven.modrinth:JYQhtZtO:${project.vulkanmod_id}"|files("vulkanmod-android-slim.jar")|' build.gradle
+      - name: Compile
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon compileJava 2>&1 | tee compile-log.txt
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compile-log
+          path: compile-log.txt
